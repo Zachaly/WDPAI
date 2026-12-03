@@ -14,7 +14,7 @@ declare(strict_types=1);
                 <?php endif; ?>
             </a>
             <p><?= htmlspecialchars((string) $footerComponent['description'], ENT_QUOTES, 'UTF-8') ?></p>
-            <<?= $footerComponent['networkTag'] ?>><i></i> NETWORK: 142 GYMS ACTIVE &nbsp;
+            <<?= $footerComponent['networkTag'] ?>><i></i> NETWORK: <?= htmlspecialchars(number_format((int) $gymCount), ENT_QUOTES, 'UTF-8') ?> GYMS ACTIVE &nbsp;
             <?php if ($footerComponent['boldNetworkSeparator']): ?><b>&bull;</b><?php else: ?>&bull;<?php endif; ?>
             &nbsp; TELEMETRY LATENCY: 18MS</<?= $footerComponent['networkTag'] ?>>
         </div>

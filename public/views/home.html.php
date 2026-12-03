@@ -331,7 +331,7 @@ $homeCards = require __DIR__ . '/home-cards.php';
                     <span class="muted">LATENCY: 14MS</span>
                 </div>
                 <div class="footer-status-right">
-                    <span><strong>14,248</strong> GYMS LOGGED</span>
+                    <span><strong><?= number_format($gymCount) ?></strong> GYMS LOGGED</span>
                     <span><strong>89,412</strong> ACTIVE LIFTERS</span>
                     <span><strong class="text-lime">99.8%</strong> GEAR ACCURACY</span>
                 </div>
@@ -380,7 +380,7 @@ $homeCards = require __DIR__ . '/home-cards.php';
 
     <main class="m-main">
         <section class="m-hero">
-            <div class="network-pill"><span class="dot"></span>TELEMETRY NETWORK // 142 AUDITED SANCTUARIES</div>
+            <div class="network-pill"><span class="dot"></span>TELEMETRY NETWORK // <?= number_format($gymCount) ?> AUDITED SANCTUARIES</div>
             <h1>Zero Fluff.<br>Calibrated Steel.</h1>
             <p>Real-time telemetry on IPF-spec armories, calibrated plate tolerances, and serious lifters.</p>
             <div class="chip-row m-chip-row">

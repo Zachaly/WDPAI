@@ -42,6 +42,7 @@ $routing->post('/logout', LoginController::class, 'logout');
 $routing->get('/register', RegisterController::class, 'index');
 $routing->post('/register', RegisterController::class, 'store');
 $routing->get('/submit-gym', SubmitGymController::class, 'index');
+$routing->post('/submit-gym', SubmitGymController::class, 'store');
 $routing->get('/projects', ProjectController::class, 'index');
 $routing->get('/projects/{id}', ProjectController::class, 'show');
 $routing->get('/', DefaultController::class, 'index');

@@ -4,9 +4,18 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Database;
+use App\Repository\GymSubmissionRepository;
 
 abstract class AppController
 {
+    private ?int $gymCount = null;
+
+    protected function gymCount(): int
+    {
+        return $this->gymCount ??= (new GymSubmissionRepository(Database::connect()))->countSubmitted();
+    }
+
     protected function csrfToken(): string
     {
         if (!isset($_SESSION['csrf_token']) || !\is_string($_SESSION['csrf_token'])) {
@@ -34,6 +43,7 @@ abstract class AppController
         $templatePath = dirname(__DIR__, 2) . '/public/views/' . $template . '.html.php';
         $layoutPath = dirname(__DIR__, 2) . '/public/views/layout.html.php';
         $variables['isAuthenticated'] = isset($_SESSION['user_id']);
+        $variables['gymCount'] = $this->gymCount();
         if ($variables['isAuthenticated']) {
             $variables['csrfToken'] = $this->csrfToken();
         }

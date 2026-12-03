@@ -17,7 +17,7 @@ declare(strict_types=1);
                         <h2>SANCTUARIES</h2>
                         <img src="/assets/icons/login-sanctuary.svg" alt="" aria-hidden="true">
                     </div>
-                    <strong>142</strong>
+                    <strong><?= number_format($gymCount) ?></strong>
                     <p><i class="login-blue-dot" aria-hidden="true"></i>Verified Armories</p>
                 </article>
                 <article class="login-metric">

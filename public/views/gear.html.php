@@ -145,7 +145,7 @@ require __DIR__ . '/components/mobile-header.html.php';
 
         <section class="gear-mobile-overview" aria-label="Gear inventory overview">
             <div class="mobile-overview-metric"><span class="mobile-metric-icon"><svg class="icon"><use href="#gear-weight"></use></svg></span><strong>1.9M <small>KG</small><span>CALIBRATED PLATES</span></strong></div>
-            <div class="mobile-overview-metric"><span class="mobile-metric-icon mobile-metric-blue"><svg class="icon"><use href="#gear-pin"></use></svg></span><strong>142 <small>LOC</small><span>IRON SANCTUARIES</span></strong></div>
+            <div class="mobile-overview-metric"><span class="mobile-metric-icon mobile-metric-blue"><svg class="icon"><use href="#gear-pin"></use></svg></span><strong><?= number_format($gymCount) ?> <small>LOC</small><span>IRON SANCTUARIES</span></strong></div>
         </section>
 
         <form class="gear-mobile-search" action="/gear" method="get">

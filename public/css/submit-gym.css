@@ -1998,3 +1998,40 @@
 :root[data-theme="light"] .submit-gym-page .sg-criteria li.sg-criterion-warning .icon {
     color: var(--red-soft);
 }
+
+.sg-form-message {
+    margin-bottom: 12px;
+    padding: 10px 12px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.sg-form-message ul {
+    margin: 0;
+    padding-left: 18px;
+}
+
+.sg-form-message a {
+    color: inherit;
+    text-decoration: underline;
+}
+
+.sg-form-message-error {
+    border-color: var(--red);
+    background: rgba(147, 0, 10, 0.12);
+    color: var(--red-soft);
+}
+
+.sg-form-message-success {
+    border-color: var(--primary-container);
+    background: rgba(195, 244, 0, 0.08);
+    color: var(--primary-container);
+}
+
+.sg-save-button:disabled,
+.sg-submit-button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
