@@ -126,7 +126,7 @@ final class SubmitGymController extends AppController
     }
 
     /**
-     * @param array<string, string|list<string>> $values
+     * @param array<string, string|list<string>|list<array{name: string, count: string, max_weight_kg: string}>> $values
      * @return list<string>
      */
     private function validateDraft(array $values): array
@@ -138,11 +138,13 @@ final class SubmitGymController extends AppController
             $errors[] = 'Enter a sanctuary name of up to 150 characters.';
         }
 
+        $this->validateMachineRows($values, $errors, requireComplete: false);
+
         return $errors;
     }
 
     /**
-     * @param array<string, string|list<string>> $values
+     * @param array<string, string|list<string>|list<array{name: string, count: string, max_weight_kg: string}>> $values
      * @return list<string>
      */
     private function validateSubmission(array $values): array
@@ -178,19 +180,10 @@ final class SubmitGymController extends AppController
             $errors[] = 'Select your submitter role.';
         }
 
+        $this->validateMachineRows($values, $errors, requireComplete: true);
+
         $this->validateInteger($values, 'floor_area_sqm', 'Floor footprint', 1, 1000000, $errors);
         $this->validateInteger($values, 'member_capacity', 'Active member cap', 1, 1000000, $errors);
-        $this->validateInteger($values, 'bench_count', 'Competition bench count', 0, 1000000, $errors);
-        $this->validateInteger($values, 'monolift_count', 'Monolift and rig count', 0, 1000000, $errors);
-        $this->validateInteger($values, 'deadlift_platform_count', 'Deadlift platform count', 0, 1000000, $errors);
-        $this->validateInteger($values, 'texas_power_bar_count', 'Texas Power Bar count', 0, 1000000, $errors);
-        $this->validateInteger($values, 'eleiko_bar_count', 'Eleiko bar count', 0, 1000000, $errors);
-        $this->validateInteger($values, 'deadlift_specialty_bar_count', 'Deadlift specialty bar count', 0, 1000000, $errors);
-        $this->validateInteger($values, 'kabuki_bar_count', 'Kabuki specialty bar count', 0, 1000000, $errors);
-        $this->validateInteger($values, 'reverse_hyper_count', 'Reverse hyper count', 0, 1000000, $errors);
-        $this->validateInteger($values, 'belt_squat_count', 'Belt squat count', 0, 1000000, $errors);
-        $this->validateInteger($values, 'ghd_count', 'GHD unit count', 0, 1000000, $errors);
-        $this->validateInteger($values, 'dumbbell_peak_kg', 'Dumbbell peak', 0, 1000000, $errors);
 
         if ($this->listValue($values, 'calibrated_brands') === []) {
             $errors[] = 'Select at least one verified calibrated plate brand.';
@@ -206,7 +199,7 @@ final class SubmitGymController extends AppController
     }
 
     /**
-     * @param array<string, string|list<string>> $values
+     * @param array<string, string|list<string>|list<array{name: string, count: string, max_weight_kg: string}>> $values
      * @param list<string> $errors
      */
     private function validateInteger(
@@ -230,7 +223,60 @@ final class SubmitGymController extends AppController
     }
 
     /**
-     * @param array<string, string|list<string>> $values
+     * @param array<string, string|list<string>|list<array{name: string, count: string, max_weight_kg: string}>> $values
+     * @param list<string> $errors
+     */
+    private function validateMachineRows(array $values, array &$errors, bool $requireComplete): void
+    {
+        $rows = $this->machineFormRows($values);
+        $hasMachine = false;
+
+        foreach ($rows as $index => $row) {
+            $name = trim($row['name']);
+            $count = trim($row['count']);
+            $maxWeight = trim($row['max_weight_kg']);
+            if ($name === '' && $count === '' && $maxWeight === '') {
+                continue;
+            }
+
+            $hasMachine = true;
+            $rowNumber = $index + 1;
+
+            if ($name === '') {
+                if ($requireComplete) {
+                    $errors[] = sprintf('Machine %d needs a name.', $rowNumber);
+                }
+            } elseif (!$this->isWithinCharacterLimit($name, 100)) {
+                $errors[] = sprintf('Machine %d name must be 100 characters or fewer.', $rowNumber);
+            }
+
+            if ($count === '') {
+                if ($requireComplete) {
+                    $errors[] = sprintf('Enter a count for machine %d.', $rowNumber);
+                }
+            } elseif (preg_match('/\A\d{1,7}\z/', $count) !== 1 || (int) $count < 1 || (int) $count > 1000000) {
+                $errors[] = sprintf('Machine %d count must be between 1 and 1,000,000.', $rowNumber);
+            }
+
+            if ($maxWeight === '') {
+                if ($requireComplete) {
+                    $errors[] = sprintf('Enter the maximum weight for machine %d.', $rowNumber);
+                }
+            } elseif (
+                preg_match('/\A\d{1,7}(?:\.\d{1,2})?\z/', $maxWeight) !== 1
+                || (float) $maxWeight > 1000000
+            ) {
+                $errors[] = sprintf('Machine %d max weight must be between 0 and 1,000,000 KG.', $rowNumber);
+            }
+        }
+
+        if ($requireComplete && !$hasMachine) {
+            $errors[] = 'Add at least one machine.';
+        }
+    }
+
+    /**
+     * @param array<string, string|list<string>|list<array{name: string, count: string, max_weight_kg: string}>> $values
      */
     private function buildSubmission(int $userId, string $status, array $values): GymSubmission
     {
@@ -246,6 +292,7 @@ final class SubmitGymController extends AppController
             address: $this->stringValue($values, 'address'),
             city: $this->stringValue($values, 'city'),
             postalCode: $this->stringValue($values, 'postal_code'),
+            machines: $this->machineRowsForSubmission($values),
             facilityType: in_array($facilityType, self::FACILITY_TYPES, true)
                 ? $facilityType
                 : self::FACILITY_TYPES[0],
@@ -276,7 +323,7 @@ final class SubmitGymController extends AppController
     }
 
     /**
-     * @return array<string, string|list<string>>
+     * @return array<string, string|list<string>|list<array{name: string, count: string, max_weight_kg: string}>>
      */
     private function formValuesFromPost(): array
     {
@@ -285,6 +332,7 @@ final class SubmitGymController extends AppController
             'address' => trim($this->postString('address')),
             'city' => trim($this->postString('city')),
             'postal_code' => trim($this->postString('postal_code')),
+            'machines' => $this->postMachineRows(),
             'facility_type' => $this->postString('facility_type'),
             'floor_area_sqm' => trim($this->postString('floor_area_sqm')),
             'member_capacity' => trim($this->postString('member_capacity')),
@@ -306,6 +354,34 @@ final class SubmitGymController extends AppController
             'chalk_protocol' => $this->postList('chalk_protocol', self::CHALK_PROTOCOLS),
             'deadlift_policy' => $this->postList('deadlift_policy', self::DEADLIFT_POLICIES),
         ];
+    }
+
+    /**
+     * @return list<array{name: string, count: string, max_weight_kg: string}>
+     */
+    private function postMachineRows(): array
+    {
+        $posted = $_POST['machines'] ?? [];
+        if (!is_array($posted)) {
+            return [];
+        }
+
+        $rows = [];
+        foreach ($posted as $row) {
+            if (!is_array($row)) {
+                continue;
+            }
+
+            $rows[] = [
+                'name' => is_string($row['name'] ?? null) ? trim($row['name']) : '',
+                'count' => is_string($row['count'] ?? null) ? trim($row['count']) : '',
+                'max_weight_kg' => is_string($row['max_weight_kg'] ?? null)
+                    ? trim($row['max_weight_kg'])
+                    : '',
+            ];
+        }
+
+        return $rows;
     }
 
     /**
@@ -337,7 +413,7 @@ final class SubmitGymController extends AppController
     }
 
     /**
-     * @param array<string, string|list<string>> $values
+     * @param array<string, string|list<string>|list<array{name: string, count: string, max_weight_kg: string}>> $values
      */
     private function stringValue(array $values, string $key): string
     {
@@ -347,7 +423,7 @@ final class SubmitGymController extends AppController
     }
 
     /**
-     * @param array<string, string|list<string>> $values
+     * @param array<string, string|list<string>|list<array{name: string, count: string, max_weight_kg: string}>> $values
      * @return list<string>
      */
     private function listValue(array $values, string $key): array
@@ -358,7 +434,61 @@ final class SubmitGymController extends AppController
     }
 
     /**
-     * @param array<string, string|list<string>> $values
+     * @param array<string, string|list<string>|list<array{name: string, count: string, max_weight_kg: string}>> $values
+     * @return list<array{name: string, count: ?int, max_weight_kg: ?float}>
+     */
+    private function machineRowsForSubmission(array $values): array
+    {
+        $machines = [];
+        foreach ($this->machineFormRows($values) as $row) {
+            $name = trim($row['name']);
+            $count = trim($row['count']);
+            $maxWeight = trim($row['max_weight_kg']);
+            if ($name === '' && $count === '' && $maxWeight === '') {
+                continue;
+            }
+
+            $machines[] = [
+                'name' => $name,
+                'count' => preg_match('/\A\d{1,7}\z/', $count) === 1 ? (int) $count : null,
+                'max_weight_kg' => preg_match('/\A\d{1,7}(?:\.\d{1,2})?\z/', $maxWeight) === 1
+                    ? (float) $maxWeight
+                    : null,
+            ];
+        }
+
+        return $machines;
+    }
+
+    /**
+     * @param array<string, string|list<string>|list<array{name: string, count: string, max_weight_kg: string}>> $values
+     * @return list<array{name: string, count: string, max_weight_kg: string}>
+     */
+    private function machineFormRows(array $values): array
+    {
+        $rows = $values['machines'] ?? [];
+        if (!is_array($rows)) {
+            return [];
+        }
+
+        $validRows = [];
+        foreach ($rows as $row) {
+            if (is_array($row)) {
+                $validRows[] = [
+                    'name' => is_string($row['name'] ?? null) ? $row['name'] : '',
+                    'count' => is_string($row['count'] ?? null) ? $row['count'] : '',
+                    'max_weight_kg' => is_string($row['max_weight_kg'] ?? null)
+                        ? $row['max_weight_kg']
+                        : '',
+                ];
+            }
+        }
+
+        return $validRows;
+    }
+
+    /**
+     * @param array<string, string|list<string>|list<array{name: string, count: string, max_weight_kg: string}>> $values
      */
     private function integerValue(array $values, string $key): int
     {
@@ -398,7 +528,7 @@ final class SubmitGymController extends AppController
 
     /**
      * @param list<string> $errors
-     * @param array<string, string|list<string>> $formValues
+     * @param array<string, string|list<string>|list<array{name: string, count: string, max_weight_kg: string}>> $formValues
      */
     private function renderPage(
         ?string $successMessage = null,
@@ -411,6 +541,7 @@ final class SubmitGymController extends AppController
             'pageDescription' => 'Submit an independent strength sanctuary for a peer-verified IronPulse hardware audit.',
             'bodyClass' => 'submit-gym-page',
             'pageStylesheets' => ['/css/page-components.css', '/css/submit-gym.css'],
+            'pageScripts' => ['/js/submit-gym.js'],
             'errors' => $errors,
             'formValues' => $formValues,
             'submitterHandle' => $submitterHandle ?? $this->sessionHandle(),

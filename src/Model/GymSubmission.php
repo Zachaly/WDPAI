@@ -12,6 +12,7 @@ final readonly class GymSubmission
      * @param list<string> $calibratedBrands
      * @param list<string> $chalkProtocol
      * @param list<string> $deadliftPolicy
+     * @param list<array{name: string, count: ?int, max_weight_kg: ?float}> $machines
      */
     public function __construct(
         public ?int $id,
@@ -21,6 +22,7 @@ final readonly class GymSubmission
         public string $address,
         public string $city,
         public string $postalCode,
+        public array $machines,
         public string $facilityType,
         public int $floorAreaSqm,
         public int $memberCapacity,

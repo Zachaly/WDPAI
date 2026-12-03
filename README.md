@@ -13,4 +13,6 @@ SQL migrations live in `database/migrations/` and are applied automatically when
 docker compose run --rm php php bin/migrate.php
 ```
 
+Gym equipment is stored in `gym_machines`, with each row linked to its gym submission through a cascading `gym_id` foreign key.
+
 Database connection settings for PHP are stored in the root-level `config.php`, outside the public document root. Keep its database name, username, and password in sync with the PostgreSQL service settings in `docker-compose.yml`. The Compose database credentials shown there are for local development and should be changed before deployment.

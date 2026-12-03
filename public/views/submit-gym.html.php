@@ -89,6 +89,18 @@ $listChecked = static fn (array $values, string $value): string => in_array($val
 $calibratedBrands = $listValue('calibrated_brands', ['eleiko', 'ivanko']);
 $chalkProtocol = $listValue('chalk_protocol', ['raw-chalk-barrels', 'byo-chalk']);
 $deadliftPolicy = $listValue('deadlift_policy', ['drops-permitted', 'ammonia-permitted']);
+$machineRows = $formValues['machines'] ?? [];
+$machineRows = is_array($machineRows)
+    ? array_values(array_filter($machineRows, 'is_array'))
+    : [];
+if ($machineRows === []) {
+    $machineRows = [['name' => '', 'count' => '', 'max_weight_kg' => '']];
+}
+$machineRowValue = static function (array $row, string $key): string {
+    $value = $row[$key] ?? '';
+
+    return is_scalar($value) ? (string) $value : '';
+};
 ?>
 <svg class="icon-sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
     <symbol id="sg-dumbbell" viewBox="0 0 24 24"><path d="M3 9v6M6.5 7v10M17.5 7v10M21 9v6M6.5 12h11"/></symbol>
@@ -142,7 +154,7 @@ require __DIR__ . '/components/mobile-header.html.php';
 
         <nav class="sg-steps" aria-label="Audit sections">
             <a class="is-active" href="#facility-identity"><span>01</span><span><b>ACTIVE PROTOCOL</b><small>Facility &amp; Location</small></span></a>
-            <a href="#hardware-armory"><span>02</span><span><b>HARDWARE MANIFEST</b><small>Armory &amp; Calibrated Spec</small></span></a>
+            <a href="#hardware-armory"><span>02</span><span><b>HARDWARE MANIFEST</b><small>Machines &amp; Plate Inventory</small></span></a>
             <a href="#culture-codes"><span>03</span><span><b>CULTURE CODES</b><small>Chalk, Deadlifts &amp; Access</small></span></a>
         </nav>
 
@@ -197,25 +209,35 @@ require __DIR__ . '/components/mobile-header.html.php';
                 <section class="sg-panel sg-section" id="hardware-armory">
                     <div class="sg-section-heading">
                         <div class="sg-section-number"><svg class="icon"><use href="#sg-bars"></use></svg></div>
-                        <div><span>SECTION 02 // CORE TELEMETRY</span><h2>Hardware Manifest &amp; Barbell Armory Audit</h2></div>
+                        <div><span>SECTION 02 // CORE TELEMETRY</span><h2>Hardware Manifest &amp; Machine Inventory</h2></div>
                         <b class="sg-weight-badge">AUDIT WEIGHT: 60%</b>
                     </div>
-                    <div class="sg-count-grid">
-                        <label>Competition Benches<input type="number" name="bench_count" value="<?= $e($fieldDefault('bench_count', '6')) ?>" min="0"></label>
-                        <label>Monolifts &amp; Rigs<input type="number" name="monolift_count" value="<?= $e($fieldDefault('monolift_count', '3')) ?>" min="0"></label>
-                        <label>Deadlift Platforms<input type="number" name="deadlift_platform_count" value="<?= $e($fieldDefault('deadlift_platform_count', '8')) ?>" min="0"></label>
-                    </div>
-                    <div class="sg-subheading"><div><strong>Barbell Armory Knurl Verification</strong><span>VERIFIED MODEL / SPEC</span></div><b>PRECISION TOLERANCE</b></div>
-                    <div class="sg-bar-table-wrap">
-                        <table class="sg-bar-table">
-                            <thead><tr><th>Barbell model / spec</th><th>Verified count</th><th>Knurl condition</th><th>Center knurl</th></tr></thead>
-                            <tbody>
-                                <tr><td>Texas Power Bar (Original Buddy Capps, 28.5mm)</td><td><input aria-label="Texas Power Bar count" type="number" name="texas_power_bar_count" value="<?= $e($fieldDefault('texas_power_bar_count', '12')) ?>" min="0"></td><td><span class="sg-tag sg-tag-lime">AGGRESSIVE VOLCANO</span></td><td>Yes (IPF)</td></tr>
-                                <tr><td>Eleiko IPF Competition Powerlifting Bar (29mm)</td><td><input aria-label="Eleiko bar count" type="number" name="eleiko_bar_count" value="<?= $e($fieldDefault('eleiko_bar_count', '6')) ?>" min="0"></td><td><span class="sg-tag sg-tag-blue">SHARP MOUNTAIN</span></td><td>Yes (IPF Certified)</td></tr>
-                                <tr><td>Deadlift Specialty Bars (Okie / Texas Deadlift / Ohio DL 27mm)</td><td><input aria-label="Deadlift specialty bar count" type="number" name="deadlift_specialty_bar_count" value="<?= $e($fieldDefault('deadlift_specialty_bar_count', '8')) ?>" min="0"></td><td><span class="sg-tag sg-tag-blue">HIGH WHIP / AGGRESSIVE</span></td><td>Smooth Center</td></tr>
-                                <tr><td>Kabuki Transformer &amp; Buffalo Specialty Bars</td><td><input aria-label="Kabuki specialty bar count" type="number" name="kabuki_bar_count" value="<?= $e($fieldDefault('kabuki_bar_count', '4')) ?>" min="0"></td><td><span class="sg-tag">BLENDED MULTI-ANGLE</span></td><td>N/A</td></tr>
-                            </tbody>
-                        </table>
+                    <div class="sg-machine-list" data-machine-list>
+                        <div class="sg-machine-columns" aria-hidden="true">
+                            <span>Machine name</span><span>Count</span><span>Max weight (KG)</span><span></span>
+                        </div>
+                        <div class="sg-machine-rows" data-machine-rows>
+                            <?php foreach ($machineRows as $index => $machineRow): ?>
+                                <div class="sg-machine-row" data-machine-row>
+                                    <label><span class="sg-sr-only">Machine name</span><input data-machine-field="name" type="text" name="machines[<?= $e($index) ?>][name]" maxlength="100" placeholder="e.g. Squat rack" value="<?= $e($machineRowValue($machineRow, 'name')) ?>"></label>
+                                    <label><span class="sg-sr-only">Count</span><input data-machine-field="count" type="number" name="machines[<?= $e($index) ?>][count]" min="1" max="1000000" step="1" placeholder="e.g. 4" value="<?= $e($machineRowValue($machineRow, 'count')) ?>"></label>
+                                    <label><span class="sg-sr-only">Max weight in kilograms</span><input data-machine-field="max_weight_kg" type="number" name="machines[<?= $e($index) ?>][max_weight_kg]" min="0" max="1000000" step="0.01" placeholder="e.g. 500" value="<?= $e($machineRowValue($machineRow, 'max_weight_kg')) ?>"></label>
+                                    <button class="sg-remove-machine" type="button" data-remove-machine aria-label="Remove machine row">&times;</button>
+                                </div>
+                            <?php endforeach; ?>
+                        </div>
+                        <template data-machine-template>
+                            <div class="sg-machine-row" data-machine-row>
+                                <label><span class="sg-sr-only">Machine name</span><input data-machine-field="name" type="text" maxlength="100" placeholder="e.g. Squat rack"></label>
+                                <label><span class="sg-sr-only">Count</span><input data-machine-field="count" type="number" min="1" max="1000000" step="1" placeholder="e.g. 4"></label>
+                                <label><span class="sg-sr-only">Max weight in kilograms</span><input data-machine-field="max_weight_kg" type="number" min="0" max="1000000" step="0.01" placeholder="e.g. 500"></label>
+                                <button class="sg-remove-machine" type="button" data-remove-machine aria-label="Remove machine row">&times;</button>
+                            </div>
+                        </template>
+                        <div class="sg-machine-actions">
+                            <button class="sg-add-machine" type="button" data-add-machine><svg class="icon"><use href="#sg-plus"></use></svg>Add machine</button>
+                            <small>Add each machine with its quantity and maximum load.</small>
+                        </div>
                     </div>
                     <div class="sg-calibrated">
                         <div class="sg-subheading"><div><strong>Calibrated Steel Plate Inventory</strong><span>CALIBRATED KG <i></i> LBS STEEL</span></div></div>
@@ -224,12 +246,6 @@ require __DIR__ . '/components/mobile-header.html.php';
                             <label class="sg-total-kg">TOTAL CALIBRATED WEIGHT AVAILABLE<input type="number" name="calibrated_weight_kg" value="<?= $e($fieldDefault('calibrated_weight_kg', '18450')) ?>" min="0"><span>KG</span></label>
                             <label class="sg-tolerance">SCALE WEIGHT TOLERANCE CERTIFICATION<select name="scale_tolerance"><option value="10g"<?= $fieldSelected('scale_tolerance', '10g', '10g') ?>>±10g Certified</option><option value="25g"<?= $fieldSelected('scale_tolerance', '25g') ?>>±25g Certified</option><option value="uncertified"<?= $fieldSelected('scale_tolerance', 'uncertified') ?>>Not yet certified</option></select></label>
                         </div>
-                    </div>
-                    <div class="sg-accessories">
-                        <label>Reverse Hypers<input type="number" name="reverse_hyper_count" value="<?= $e($fieldDefault('reverse_hyper_count', '3')) ?>" min="0"><small>Westside Barbell Licensed</small></label>
-                        <label>Belt Squats<input type="number" name="belt_squat_count" value="<?= $e($fieldDefault('belt_squat_count', '2')) ?>" min="0"><small>Pit Shark &amp; SquatMax-MD</small></label>
-                        <label>GHD Units<input type="number" name="ghd_count" value="<?= $e($fieldDefault('ghd_count', '4')) ?>" min="0"><small>Rogue Monster</small></label>
-                        <label>Dumbbell Peak<input type="number" name="dumbbell_peak_kg" value="<?= $e($fieldDefault('dumbbell_peak_kg', '90')) ?>" min="0"><small>KG &bull; Solid Urethane / Cast Iron</small></label>
                     </div>
                 </section>
 
