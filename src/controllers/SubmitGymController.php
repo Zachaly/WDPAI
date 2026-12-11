@@ -10,6 +10,8 @@ use App\Repository\GymSubmissionRepository;
 
 final class SubmitGymController extends AppController
 {
+    private const LOREM_IPSUM = 'Lorem ipsum dolor sit amet, consectetur adipiscing elit.';
+
     private const FACILITY_TYPES = [
         'underground',
         'meet-venue',
@@ -527,6 +529,88 @@ final class SubmitGymController extends AppController
     }
 
     /**
+     * @return list<array{name: string, location: string, facilityType: string, equipment: string}>
+     */
+    private function recentGymSubmissions(): array
+    {
+        $submissions = (new GymSubmissionRepository(Database::connect()))->findSubmitted(3);
+        if ($submissions === []) {
+            return [[
+                'name' => self::LOREM_IPSUM,
+                'location' => self::LOREM_IPSUM,
+                'facilityType' => self::LOREM_IPSUM,
+                'equipment' => self::LOREM_IPSUM,
+            ]];
+        }
+
+        $listings = [];
+        foreach ($submissions as $submission) {
+            $equipment = [];
+            foreach ([
+                'bench_count' => 'benches',
+                'monolift_count' => 'monolifts',
+                'deadlift_platform_count' => 'deadlift platforms',
+                'texas_power_bar_count' => 'Texas power bars',
+                'eleiko_bar_count' => 'Eleiko bars',
+                'deadlift_specialty_bar_count' => 'specialty deadlift bars',
+                'kabuki_bar_count' => 'Kabuki bars',
+                'reverse_hyper_count' => 'reverse hypers',
+                'belt_squat_count' => 'belt squats',
+                'ghd_count' => 'GHDs',
+            ] as $field => $label) {
+                if ($submission[$field] > 0) {
+                    $equipment[] = number_format($submission[$field]) . ' ' . $label;
+                }
+            }
+            if ($submission['calibrated_weight_kg'] > 0 || $submission['calibrated_brands'] !== []) {
+                $calibratedPlates = $submission['calibrated_weight_kg'] > 0
+                    ? number_format($submission['calibrated_weight_kg']) . ' kg calibrated plates'
+                    : 'Calibrated plates';
+                if ($submission['calibrated_brands'] !== []) {
+                    $calibratedPlates .= ' (' . implode(', ', $submission['calibrated_brands']) . ')';
+                }
+                $equipment[] = $calibratedPlates;
+            }
+            if ($submission['dumbbell_peak_kg'] > 0) {
+                $equipment[] = 'dumbbells up to ' . number_format($submission['dumbbell_peak_kg']) . ' kg';
+            }
+            foreach ($submission['machines'] as $machine) {
+                $machineDetails = [];
+                if ($machine['count'] !== null) {
+                    $machineDetails[] = number_format($machine['count']) . ' units';
+                }
+                if ($machine['max_weight_kg'] !== null) {
+                    $machineDetails[] = number_format($machine['max_weight_kg']) . ' kg';
+                }
+                $equipment[] = implode(' ', array_filter([
+                    trim($machine['name']) !== '' ? $machine['name'] : self::LOREM_IPSUM,
+                    $machineDetails !== [] ? '(' . implode(', ', $machineDetails) . ')' : '',
+                ]));
+            }
+
+            $cityAndPostalCode = trim(implode(' ', array_filter([
+                trim($submission['city']),
+                trim($submission['postal_code']),
+            ])));
+            $location = implode(' · ', array_filter([
+                trim($submission['address']),
+                $cityAndPostalCode,
+            ]));
+
+            $listings[] = [
+                'name' => trim($submission['name']) !== '' ? $submission['name'] : self::LOREM_IPSUM,
+                'location' => $location !== '' ? $location : self::LOREM_IPSUM,
+                'facilityType' => trim($submission['facility_type']) !== ''
+                    ? ucfirst(str_replace('-', ' ', $submission['facility_type']))
+                    : self::LOREM_IPSUM,
+                'equipment' => $equipment !== [] ? implode(', ', $equipment) : self::LOREM_IPSUM,
+            ];
+        }
+
+        return $listings;
+    }
+
+    /**
      * @param list<string> $errors
      * @param array<string, string|list<string>|list<array{name: string, count: string, max_weight_kg: string}>> $formValues
      */
@@ -545,6 +629,7 @@ final class SubmitGymController extends AppController
             'errors' => $errors,
             'formValues' => $formValues,
             'submitterHandle' => $submitterHandle ?? $this->sessionHandle(),
+            'recentGymSubmissions' => $this->recentGymSubmissions(),
         ];
 
         if ($successMessage !== null) {

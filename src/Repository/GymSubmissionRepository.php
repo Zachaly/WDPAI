@@ -187,6 +187,120 @@ final class GymSubmissionRepository
     }
 
     /**
+     * @return list<array{
+     *     name: string,
+     *     address: string,
+     *     city: string,
+     *     postal_code: string,
+     *     facility_type: string,
+     *     floor_area_sqm: int,
+     *     member_capacity: int,
+     *     bench_count: int,
+     *     monolift_count: int,
+     *     deadlift_platform_count: int,
+     *     texas_power_bar_count: int,
+     *     eleiko_bar_count: int,
+     *     deadlift_specialty_bar_count: int,
+     *     kabuki_bar_count: int,
+     *     calibrated_brands: list<string>,
+     *     calibrated_weight_kg: int,
+     *     reverse_hyper_count: int,
+     *     belt_squat_count: int,
+     *     ghd_count: int,
+     *     dumbbell_peak_kg: int,
+     *     machines: list<array{name: string, count: ?int, max_weight_kg: ?float}>
+     * }>
+     */
+    public function findSubmitted(int $limit = 3): array
+    {
+        $statement = $this->database->prepare(
+            'SELECT
+                gyms.name,
+                gyms.address,
+                gyms.city,
+                gyms.postal_code,
+                gyms.facility_type,
+                gyms.floor_area_sqm,
+                gyms.member_capacity,
+                gyms.bench_count,
+                gyms.monolift_count,
+                gyms.deadlift_platform_count,
+                gyms.texas_power_bar_count,
+                gyms.eleiko_bar_count,
+                gyms.deadlift_specialty_bar_count,
+                gyms.kabuki_bar_count,
+                gyms.calibrated_brands::TEXT AS calibrated_brands,
+                gyms.calibrated_weight_kg,
+                gyms.reverse_hyper_count,
+                gyms.belt_squat_count,
+                gyms.ghd_count,
+                gyms.dumbbell_peak_kg,
+                COALESCE(
+                    (
+                        SELECT json_agg(
+                            json_build_object(
+                                \'name\', machine_name,
+                                \'count\', machine_count,
+                                \'max_weight_kg\', max_weight_kg
+                            )
+                            ORDER BY position, id
+                        )
+                        FROM gym_machines
+                        WHERE gym_id = gyms.id
+                    ),
+                    \'[]\'::JSON
+                )::TEXT AS machines
+            FROM gyms
+            WHERE status = \'pending\'
+            ORDER BY created_at DESC, id DESC
+            LIMIT :limit',
+        );
+        $statement->bindValue(':limit', max(1, $limit), PDO::PARAM_INT);
+        $statement->execute();
+
+        $submissions = [];
+        foreach ($statement->fetchAll() as $row) {
+            $brands = json_decode((string) $row['calibrated_brands'], true, 512, JSON_THROW_ON_ERROR);
+            $machines = json_decode((string) $row['machines'], true, 512, JSON_THROW_ON_ERROR);
+
+            $submissions[] = [
+                'name' => (string) $row['name'],
+                'address' => (string) $row['address'],
+                'city' => (string) $row['city'],
+                'postal_code' => (string) $row['postal_code'],
+                'facility_type' => (string) $row['facility_type'],
+                'floor_area_sqm' => (int) $row['floor_area_sqm'],
+                'member_capacity' => (int) $row['member_capacity'],
+                'bench_count' => (int) $row['bench_count'],
+                'monolift_count' => (int) $row['monolift_count'],
+                'deadlift_platform_count' => (int) $row['deadlift_platform_count'],
+                'texas_power_bar_count' => (int) $row['texas_power_bar_count'],
+                'eleiko_bar_count' => (int) $row['eleiko_bar_count'],
+                'deadlift_specialty_bar_count' => (int) $row['deadlift_specialty_bar_count'],
+                'kabuki_bar_count' => (int) $row['kabuki_bar_count'],
+                'calibrated_brands' => array_map('strval', $brands),
+                'calibrated_weight_kg' => (int) $row['calibrated_weight_kg'],
+                'reverse_hyper_count' => (int) $row['reverse_hyper_count'],
+                'belt_squat_count' => (int) $row['belt_squat_count'],
+                'ghd_count' => (int) $row['ghd_count'],
+                'dumbbell_peak_kg' => (int) $row['dumbbell_peak_kg'],
+                'machines' => array_map(
+                    static fn (array $machine): array => [
+                        'name' => (string) $machine['name'],
+                        'count' => $machine['count'] === null ? null : (int) $machine['count'],
+                        'max_weight_kg' => $machine['max_weight_kg'] === null
+                            ? null
+                            : (float) $machine['max_weight_kg'],
+                    ],
+                    $machines,
+                ),
+            ];
+        }
+
+        return $submissions;
+    }
+
+    /**
      * @param list<string> $values
      */
     private function encodeList(array $values): string

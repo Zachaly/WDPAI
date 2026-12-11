@@ -43,7 +43,7 @@ $footerComponent = [
         ['heading' => 'DISCOVERY', 'links' => [
             ['href' => '/', 'label' => 'Gym Directory'],
             ['href' => '/gear', 'label' => 'Calibrated Gear'],
-            ['href' => '/leaderboard#top-sanctuaries', 'label' => 'Facility Rankings'],
+            ['href' => '/leaderboard#top-sanctuaries', 'label' => 'Recent Gym Submissions'],
             ['href' => '/submit-gym', 'label' => 'Submit Strength Hub'],
         ]],
         ['heading' => 'COMMUNITY HUB', 'links' => [
@@ -102,8 +102,8 @@ require __DIR__ . '/components/mobile-header.html.php';
         <section class="leaderboard-hero">
             <div>
                 <span class="leaderboard-kicker">VERIFIED PERFORMANCE PROTOCOL / UNIVERSAL STANDINGS</span>
-                <h1>Global leaderboards: athlete telemetry &amp; sanctuaries</h1>
-                <p>Audited powerlifting totals, knurl spotter karma, verified PR milestones, and top-tier strength facility rankings across the worldwide underground iron network.</p>
+                <h1>Global leaderboards: athlete telemetry &amp; gym submissions</h1>
+                <p>Powerlifting totals, spotter karma, verified PR milestones, and recently submitted gym details from the IronPulse community.</p>
             </div>
             <div class="leaderboard-hero-actions"><a href="#athlete-standings"><svg class="icon"><use href="#lb-check"></use></svg>Export CSV</a><a href="#claim-total"><svg class="icon"><use href="#lb-plus"></use></svg>Submit Total</a></div>
         </section>
@@ -112,13 +112,13 @@ require __DIR__ . '/components/mobile-header.html.php';
             <article><span>TOTAL AUDITED LIFTERS</span><strong>18,420<small>+</small></strong><p><b>IPF / USAPL / WRPF</b> verified logs</p><svg class="icon"><use href="#lb-people"></use></svg></article>
             <article><span>TOP CURRENT TOTAL</span><strong>1,062.5<small> KG</small></strong><p><b>Open Raw / Wraps</b> &bull; 120kg+ Div</p><svg class="icon"><use href="#lb-bolt"></use></svg></article>
             <article><span>SPOTTER KARMA POOL</span><strong>142.8K<small> PTS</small></strong><p><b>4,892 Audits</b> &amp; plate calibrations</p><svg class="icon"><use href="#lb-shield"></use></svg></article>
-            <article class="sanctuary-metric"><span>APEX SANCTUARY SCORE</span><strong>Metro Iron Club</strong><p><b>99.8% Hardware Score</b> &bull; Austin, TX</p><svg class="icon"><use href="#lb-star"></use></svg></article>
+            <article class="sanctuary-metric"><span>RECENT GYM SUBMISSION</span><strong><?= htmlspecialchars((string) $sanctuaries[0]['name'], ENT_QUOTES, 'UTF-8') ?></strong><p><b><?= htmlspecialchars((string) $sanctuaries[0]['facilityType'], ENT_QUOTES, 'UTF-8') ?></b> &bull; <?= htmlspecialchars((string) $sanctuaries[0]['details'], ENT_QUOTES, 'UTF-8') ?></p><svg class="icon"><use href="#lb-pin"></use></svg></article>
         </section>
 
         <nav class="leaderboard-tabs" aria-label="Leaderboard sections">
             <a class="is-active" href="#athlete-standings"><svg class="icon"><use href="#lb-trophy"></use></svg>Verified Lifter PRs &amp; Totals</a>
             <a href="#spotter-karma"><svg class="icon"><use href="#lb-shield"></use></svg>Spotter &amp; Verifier Karma</a>
-            <a href="#top-sanctuaries"><svg class="icon"><use href="#lb-calendar"></use></svg>Top Rated Sanctuaries</a>
+            <a href="#top-sanctuaries"><svg class="icon"><use href="#lb-calendar"></use></svg>Recent Gym Submissions</a>
             <a href="/gear#hardware-index"><svg class="icon"><use href="#lb-bars"></use></svg>Barbell Calibration Registry</a>
         </nav>
 
@@ -173,13 +173,13 @@ require __DIR__ . '/components/mobile-header.html.php';
             </section>
 
             <section class="sanctuary-rankings" id="top-sanctuaries">
-                <div class="community-panel-heading"><div><h2><i></i>Top rated strength sanctuaries</h2><p>Ranked by authenticated barbell specs, calibrated combo rack density, and member grip scores.</p></div><a href="/gear">EXPLORE ALL <svg class="icon"><use href="#lb-arrow"></use></svg></a></div>
+                <div class="community-panel-heading"><div><h2><i></i>Recent gym submissions</h2><p>Facility details and equipment lists from submitted gym records.</p></div><a href="/submit-gym">SUBMIT A GYM <svg class="icon"><use href="#lb-arrow"></use></svg></a></div>
                 <ol class="sanctuary-list">
-                    <?php foreach ($leaderboardData['sanctuaries'] as $sanctuary): ?>
+                    <?php foreach ($sanctuaries as $sanctuary): ?>
                         <?php require __DIR__ . '/components/leaderboard-sanctuary-row.html.php'; ?>
                     <?php endforeach; ?>
                 </ol>
-                <a class="sanctuary-all-link" href="/gear">View full sanctuary rankings &amp; specs <svg class="icon"><use href="#lb-arrow"></use></svg></a>
+                <a class="sanctuary-all-link" href="/submit-gym">Submit a gym to the directory <svg class="icon"><use href="#lb-arrow"></use></svg></a>
             </section>
         </div>
 

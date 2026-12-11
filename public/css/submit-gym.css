@@ -1290,12 +1290,12 @@
     line-height: 10px;
 }
 
-.sg-verified h2 {
+.sg-recent-submissions h2 {
     justify-content: flex-start;
     margin-bottom: 9px;
 }
 
-.sg-verified h2 i {
+.sg-recent-submissions h2 i {
     width: 6px;
     height: 6px;
     margin-left: auto;
@@ -1303,7 +1303,7 @@
     background: var(--primary-container);
 }
 
-.sg-verified article {
+.sg-recent-submissions article {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 4px 6px;
@@ -1311,13 +1311,13 @@
     border-top: 1px solid rgba(255, 255, 255, 0.045);
 }
 
-.sg-verified article > strong {
+.sg-recent-submissions article > strong {
     color: var(--text-strong);
     font-size: 8px;
     line-height: 11px;
 }
 
-.sg-verified article > b {
+.sg-recent-submissions article > b {
     align-self: start;
     padding: 2px 3px;
     border-radius: 2px;
@@ -1327,27 +1327,18 @@
     line-height: 9px;
 }
 
-.sg-verified article > small,
-.sg-verified article > span {
+.sg-recent-submissions article > small,
+.sg-recent-submissions article > span {
     grid-column: 1 / -1;
     color: var(--on-surface-variant);
     font-size: 7px;
     line-height: 10px;
 }
 
-.sg-verified article > span {
+.sg-recent-submissions article > span {
     color: var(--on-surface-variant);
     font-size: 6px;
     font-weight: 700;
-}
-
-.sg-verified article > span i {
-    display: inline-block;
-    width: 4px;
-    height: 4px;
-    margin: 0 3px;
-    border-radius: 50%;
-    background: var(--primary-container);
 }
 
 .sg-rewards {

@@ -90,11 +90,4 @@ return [
         ['rank' => '4', 'name' => '@TaraRacks', 'icon' => 'lb-video', 'activity' => 'Strength Coach • 52 reviews', 'points' => '420'],
         ['rank' => '5', 'name' => '@BigDan_83', 'icon' => 'lb-clock', 'activity' => 'Equipment Spotter • 4 audits', 'points' => '380'],
     ],
-    'sanctuaries' => [
-        ['rank' => '1', 'name' => 'Metropolitan Iron Club', 'verified' => true, 'details' => 'Austin, TX • 18 Combo Racks • 6 Comp Benches', 'score' => '99.8', 'reviews' => '340'],
-        ['rank' => '2', 'name' => 'Vanguard Barbell Co.', 'verified' => true, 'details' => 'East Austin, TX • 4 Monolifts • Calibrated Ivanko', 'score' => '99.4', 'reviews' => '288'],
-        ['rank' => '3', 'name' => 'Apex Strength & Conditioning', 'verified' => true, 'details' => 'Columbus, OH • 10 Power Cages • TSS Benches', 'score' => '99.1', 'reviews' => '412'],
-        ['rank' => '4', 'name' => 'Iron Haven Compound', 'verified' => false, 'details' => 'Columbus, OH • Texas Power Bars • Eleiko IWF', 'score' => '98.7', 'reviews' => '310'],
-        ['rank' => '5', 'name' => 'Black Iron Bastion', 'verified' => false, 'details' => 'Seattle, WA • 10 Full Cages • Calibrated Rogue KG', 'score' => '98.5', 'reviews' => '240'],
-    ],
 ];

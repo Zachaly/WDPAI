@@ -26,7 +26,6 @@ $mobileNavComponent = [
         ['href' => '/submit-gym', 'page' => 'submit-gym', 'icon' => 'plus', 'label' => 'SUBMIT'],
     ],
 ];
-$homeCards = require __DIR__ . '/home-cards.php';
 ?>
 <svg class="icon-sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
     <symbol id="i-dumbbell" viewBox="0 0 24 24"><path d="M3 9v6M6.5 7v10M17.5 7v10M21 9v6M6.5 12h11"/></symbol>
@@ -146,11 +145,11 @@ $homeCards = require __DIR__ . '/home-cards.php';
                 <div class="section-head section-head-split">
                     <div>
                         <div class="eyebrow-row">
-                            <span class="pill pill-lime">EQUIPMENT AUDIT ROSTER</span>
-                            <span class="meta-label">VERIFIED CAPACITIES</span>
+                            <span class="pill pill-lime">COMMUNITY SUBMISSIONS</span>
+                            <span class="meta-label">GYM INVENTORY</span>
                         </div>
-                        <h2>Verified gym equipment inventory &amp;<br>capacity</h2>
-                        <p class="section-copy">Audited counts of competition benches, racks, platforms, and calibrated gear. Know exactly what iron is in the building before you step foot inside.</p>
+                        <h2>Gym equipment inventory &amp;<br>facility details</h2>
+                        <p class="section-copy">Browse gym submissions and the equipment details provided by their submitters.</p>
                     </div>
                     <div class="section-actions">
                         <div class="karma-note">
@@ -165,7 +164,7 @@ $homeCards = require __DIR__ . '/home-cards.php';
                 </div>
 
                 <div class="inventory-grid">
-                    <?php foreach ($homeCards['capacities'] as $capacity): ?>
+                    <?php foreach ($gymListings as $gymListing): ?>
                         <?php require __DIR__ . '/components/capacity-card.html.php'; ?>
                     <?php endforeach; ?>
                 </div>
@@ -176,21 +175,17 @@ $homeCards = require __DIR__ . '/home-cards.php';
             <div class="container">
                 <div class="section-head section-head-split reviews-head">
                     <div>
-                        <span class="eyebrow-text text-lime">AUDITED FACILITY REPOSITORY</span>
-                        <h2>Top rated &amp; trending gym<br>reviews</h2>
-                        <p class="section-copy">Community-scored against hardcore powerlifting and weightlifting benchmarks: calibrated disc tolerance, knurl condition, deadlift jacks, and zero commercial fluff.</p>
+                        <span class="eyebrow-text text-lime">COMMUNITY GYM DIRECTORY</span>
+                        <h2>Recently submitted<br>strength gyms</h2>
+                        <p class="section-copy">Facility details come from submitted gym records. Information not provided by a submitter is shown as Lorem ipsum.</p>
                     </div>
-                    <div class="filter-pills" aria-label="Review filters">
-                        <button class="chip is-active" type="button">TOP RATED</button>
-                        <button class="chip" type="button">HEAVY IRON / POWERLIFTING</button>
-                        <button class="chip" type="button">BOUTIQUE STRENGTH</button>
-                        <button class="chip" type="button">BEST 24/7 ACCESS</button>
-                        <button class="chip" type="button">MOST PLATFORMS</button>
+                    <div class="section-actions">
+                        <a class="secondary-button" href="/submit-gym">Submit a gym</a>
                     </div>
                 </div>
 
                 <div class="review-grid">
-                    <?php foreach ($homeCards['reviews'] as $review): ?>
+                    <?php foreach ($gymListings as $gymListing): ?>
                         <?php require __DIR__ . '/components/review-card.html.php'; ?>
                     <?php endforeach; ?>
                 </div>
@@ -403,25 +398,27 @@ $homeCards = require __DIR__ . '/home-cards.php';
 
         <section class="m-section" id="m-radar">
             <div class="m-section-head">
-                <div class="m-title"><svg class="icon icon-lime"><use href="#i-pin"></use></svg><h2>Sanctuary Radar</h2></div>
-                <span class="meta-label">3.2 KM AWAY</span>
+                <div class="m-title"><svg class="icon icon-lime"><use href="#i-pin"></use></svg><h2>Gym directory</h2></div>
+                <span class="meta-label">LATEST SUBMISSION</span>
             </div>
             <article class="sanctuary-card">
-                <div class="sanctuary-media" style="background-image:url('/assets/img/metro-iron.jpg')">
-                    <span class="media-badge"><span class="dot"></span>34% CROWD // 14 BARS FREE</span>
-                    <span class="spec-badge"><svg class="icon"><use href="#i-shield"></use></svg>99.8% SPEC</span>
+                <div class="sanctuary-media">
+                    <span class="media-badge">COMMUNITY SUBMISSION</span>
                 </div>
                 <div class="sanctuary-body">
-                    <div class="sanctuary-title"><h3>Metropolitan Iron Club</h3><span class="rating-text"><svg class="icon"><use href="#i-star"></use></svg>4.98</span></div>
-                    <span class="sanctuary-location"><svg class="icon"><use href="#i-pin"></use></svg>Austin, TX &middot; 1,200 m&sup2; Armory Ground</span>
+                    <div class="sanctuary-title"><h3><?= htmlspecialchars((string) $gymListings[0]['name'], ENT_QUOTES, 'UTF-8') ?></h3><span class="tag tag-blue"><?= htmlspecialchars((string) $gymListings[0]['facilityType'], ENT_QUOTES, 'UTF-8') ?></span></div>
+                    <span class="sanctuary-location"><svg class="icon"><use href="#i-pin"></use></svg><?= htmlspecialchars((string) $gymListings[0]['location'], ENT_QUOTES, 'UTF-8') ?></span>
                     <div class="m-equipment-grid">
-                        <div><strong>18</strong><span>COMBO<br>RACKS</span></div>
-                        <div><strong class="text-lime">18.4T</strong><span>CAL. PLATES</span></div>
-                        <div><strong class="text-blue">3</strong><span>MONOLIFTS</span></div>
+                        <?php foreach (array_slice($gymListings[0]['equipment'], 0, 3) as $equipment): ?>
+                            <div>
+                                <strong><?= htmlspecialchars((string) $equipment['value'], ENT_QUOTES, 'UTF-8') ?></strong>
+                                <span><?= htmlspecialchars((string) $equipment['label'], ENT_QUOTES, 'UTF-8') ?></span>
+                            </div>
+                        <?php endforeach; ?>
                     </div>
                     <div class="sanctuary-foot">
-                        <span class="auditor"><svg class="icon icon-lime"><use href="#i-check"></use></svg>AUDITED 2D AGO // IPF SPEC</span>
-                        <a class="text-link" href="#m-radar">ARMORY SPEC <svg class="icon"><use href="#i-arrow-right"></use></svg></a>
+                        <span class="auditor"><svg class="icon icon-lime"><use href="#i-check"></use></svg>SUBMITTED TO DIRECTORY</span>
+                        <a class="text-link" href="#reviews">VIEW DETAILS <svg class="icon"><use href="#i-arrow-right"></use></svg></a>
                     </div>
                 </div>
             </article>

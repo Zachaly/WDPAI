@@ -281,11 +281,16 @@ require __DIR__ . '/components/mobile-header.html.php';
                     </ul>
                 </section>
 
-                <section class="sg-side-card sg-verified">
-                    <h2><svg class="icon"><use href="#sg-shield"></use></svg>Recently Verified <i></i></h2>
-                    <article><strong>Iron Haven Compound</strong><b>98.7% HARDWARE</b><small>Columbus, OH &bull; Verified by @B-Real</small><span>10 SQUAT RACKS <i></i> ELEIKO IPF CERT</span></article>
-                    <article><strong>Black Iron Bastion</strong><b>98.5% HARDWARE</b><small>Seattle, WA &bull; Verified by @ThorIsHeavy</small><span>MONOLIFT SPEC <i></i> 24/7 KEYCARD</span></article>
-                    <article><strong>Metropolitan Iron Club</strong><b>99.8% HARDWARE</b><small>Austin, TX &bull; Verified by @BigDan_83</small><span>18 PLATFORMS <i></i> CALIBRATED KG</span></article>
+                <section class="sg-side-card sg-recent-submissions">
+                    <h2><svg class="icon"><use href="#sg-shield"></use></svg>Recent submissions <i></i></h2>
+                    <?php foreach ($recentGymSubmissions as $submission): ?>
+                        <article>
+                            <strong><?= htmlspecialchars((string) $submission['name'], ENT_QUOTES, 'UTF-8') ?></strong>
+                            <b><?= htmlspecialchars((string) $submission['facilityType'], ENT_QUOTES, 'UTF-8') ?></b>
+                            <small><?= htmlspecialchars((string) $submission['location'], ENT_QUOTES, 'UTF-8') ?></small>
+                            <span><?= htmlspecialchars((string) $submission['equipment'], ENT_QUOTES, 'UTF-8') ?></span>
+                        </article>
+                    <?php endforeach; ?>
                 </section>
 
                 <section class="sg-side-card sg-rewards">
